@@ -1,0 +1,93 @@
+_schema-version: "3.2"
+ID: products_fpm
+version: 0.0.1
+modules:
+- name: products_fpm-destination-content
+  type: com.sap.application.content
+  requires:
+  - name: products_fpm-destination-service
+    parameters:
+      content-target: true
+  - name: products_fpm_html_repo_host
+    parameters:
+      service-key:
+        name: products_fpm_html_repo_host-key
+  - name: uaa_products_fpm
+    parameters:
+      service-key:
+        name: uaa_products_fpm-key
+  parameters:
+    content:
+      instance:
+        destinations:
+        - Name: products_fpm_products_fpm_html_repo_host
+          ServiceInstanceName: products_fpm-html5-app-host-service
+          ServiceKeyName: products_fpm_html_repo_host-key
+          sap.cloud.service: products_fpm
+        - Authentication: OAuth2UserTokenExchange
+          Name: products_fpm_uaa_products_fpm
+          ServiceInstanceName: products_fpm-xsuaa-service
+          ServiceKeyName: uaa_products_fpm-key
+          sap.cloud.service: products_fpm
+        existing_destinations_policy: ignore
+  build-parameters:
+    no-source: true
+- name: products_fpm-app-content
+  type: com.sap.application.content
+  path: .
+  requires:
+  - name: products_fpm_html_repo_host
+    parameters:
+      content-target: true
+  build-parameters:
+    build-result: resources
+    requires:
+    - artifacts:
+      - productsfpm.zip
+      name: productsfpm
+      target-path: resources/
+- name: productsfpm
+  type: html5
+  path: products_fpm
+  build-parameters:
+    build-result: dist
+    builder: custom
+    commands:
+    - npm install
+    - npm run build:cf
+    supported-platforms: []
+resources:
+- name: products_fpm-destination-service
+  type: org.cloudfoundry.managed-service
+  parameters:
+    config:
+      HTML5Runtime_enabled: true
+      init_data:
+        instance:
+          destinations:
+          - Authentication: NoAuthentication
+            Name: ui5
+            ProxyType: Internet
+            Type: HTTP
+            URL: https://ui5.sap.com
+          existing_destinations_policy: update
+      version: 1.0.0
+    service: destination
+    service-name: products_fpm-destination-service
+    service-plan: lite
+- name: products_fpm_html_repo_host
+  type: org.cloudfoundry.managed-service
+  parameters:
+    service: html5-apps-repo
+    service-name: products_fpm-html5-app-host-service
+    service-plan: app-host
+- name: uaa_products_fpm
+  type: org.cloudfoundry.managed-service
+  parameters:
+    path: ./xs-security.json
+    service: xsuaa
+    service-name: products_fpm-xsuaa-service
+    service-plan: application
+parameters:
+  deploy_mode: html5-repo
+  enable-parallel-deployments: true

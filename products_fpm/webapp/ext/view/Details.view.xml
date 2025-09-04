@@ -1,0 +1,54 @@
+<mvc:View 
+    controllerName="productsfpm.ext.view.Details"
+    xmlns="sap.m"
+    xmlns:uxap="sap.uxap"
+    xmlns:core="sap.ui.core" 
+    xmlns:mvc="sap.ui.core.mvc" 
+    xmlns:macros="sap.fe.macros"
+    modelContextChange="onModelContextChange" >
+
+    <uxap:ObjectPageLayout id="objectPageLayout" showFooter="{= !${IsActiveEntity}}">
+
+        <uxap:headerTitle>
+            <uxap:ObjectPageDynamicHeaderTitle id="objectPageDynamicHeaderTitle">
+                <uxap:expandedHeading>
+                    <Title id="objectPageHeaderTitle" text="{productName}" wrapping="true"/>
+                </uxap:expandedHeading>
+                
+                <uxap:expandedContent>
+                    <Text id="productText" text="{product}"></Text>
+                </uxap:expandedContent>
+
+                <uxap:actions>
+                    <Button id="edit" type="Emphasized" text="{i18n>edit}" tooltip="{18n>edit}" 
+                        press="onEditPress" width="4rem" class="sapUiSmallMarginEnd" visible="{= ${IsActiveEntity}}"/>
+                    <Button id="delete" text="{i18n>delete}" tooltip="{18n>delete}" press="onDeletePress" width="4rem"/>
+                </uxap:actions>
+
+            </uxap:ObjectPageDynamicHeaderTitle>
+        </uxap:headerTitle>
+
+        <uxap:sections>
+            <uxap:ObjectPageSection id="objectPageSection" title="{i18n>productInformation}">
+                <uxap:subSections>
+                    <uxap:ObjectPageSubSection id="objectPageSubSection">
+                        <uxap:blocks>
+                            <macros:Form id="productInformation" metaPath="@com.sap.vocabularies.UI.v1.FieldGroup#GeneratedGroup"/> 
+                        </uxap:blocks>
+                    </uxap:ObjectPageSubSection>
+                </uxap:subSections>
+            </uxap:ObjectPageSection>
+        </uxap:sections>
+
+        <uxap:footer>
+            <Toolbar id="toolbar"> 
+                <ToolbarSpacer id="toolbarSpacer"/>
+                <Button id="save" type="Emphasized" class="sapUiSmallMarginEnd" text="{i18n>save}" tooltip="{i18n>save}" press="onSavePress" width="4rem"/>
+                <ToolbarSeparator id="toolbarSeparator"/>
+                <Button id="cancel" text="{i18n>cancel}" tooltip="{i18n>cancel}" press="onCancelPress" width="4rem"/>
+            </Toolbar>
+        </uxap:footer>
+
+    </uxap:ObjectPageLayout>
+
+</mvc:View>
